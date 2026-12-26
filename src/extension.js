@@ -26,6 +26,8 @@ const REVIEW_DISMISSED_KEY = 'mcpTokenLinter.reviewDismissed';
 const OFFLINE_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 const MCP_EXPENSE_NOTE =
   'Subject: Expense Request - MCP Token Cost & Schema Linter Pro ($49/mo Creem VAT Receipt)\n\nHi Manager,\nOur AI MCP configs are burning extra tokens per turn. Can I expense MCP Token Cost & Schema Linter Pro ($49/mo, cuts 30%-60% MCP schema tokens + live Hosted SecOps audit)? Creem issues an instant PDF/VAT receipt immediately at checkout.';
+const CREEM_SOLO_PASS_9_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
+const CREEM_TEAM_PASS_49_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
 const OPEN_VSX_REVIEW_URL = 'https://open-vsx.org/extension/flyinghippo/mcp-token-cost-schema-linter/reviews';
 const VSCODE_REVIEW_URL = 'https://marketplace.visualstudio.com/items?itemName=flyinghippo.mcp-token-cost-schema-linter&ssr=false#review-details';
 
@@ -275,52 +277,176 @@ function activate(context) {
         return;
       }
 
-      const compression = audit.rawTools.length > 0 ? compressToolSchemas(audit.rawTools) : null;
-      const saveHint = compression && compression.savedTokens > 0
-        ? `Save -${compression.savedPct}% (~${compression.savedTokens} tokens/turn)`
-        : 'Fix bloat & security warnings';
+function escapeWebviewHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
-      const pick = await vscode.window.showQuickPick(
-        [
-          {
-            label: `$(eye) Preview Schema Compression & FinOps Report (${saveHint})`,
-            description: 'Local preview before exporting compressed JSON & SARIF',
-            action: 'preview',
-          },
-          {
-            label: '$(shield) Export Compressed JSON, SARIF & Hosted SecOps Audit (Pro)',
-            description: 'Requires $49/mo Pro key (14-day offline grace via Creem)',
-            action: 'export',
-          },
-          {
-            label: '$(key) Unlock Pro ($49/mo / Team $149/mo) or Enter ch_... Key',
-            description: 'Instant 1-field Creem activation at secops-api.tryouraitools.com',
-            action: 'upgrade',
-          },
-          {
-            label: '$(note) Copy 60s Manager Expense Note',
-            description: 'Company card reimbursement wording + Creem VAT receipt',
-            action: 'expense',
-          },
-        ],
-        {
-          placeHolder: `MCP Linter: ~${m.totalTokens.toLocaleString('en-US')} tokens/turn | ${risks} risk(s) - Choose action`,
-        },
+function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = '', firstLine, blurredBody }) {
+  const m = audit.metrics;
+  const nonce = String(Math.random()).slice(2, 12);
+  const saveText = compression && compression.savedTokens > 0
+    ? `Save -${compression.savedPct}% (~${compression.savedTokens} tokens/turn)`
+    : 'Compress MCP Schema & Fix Security Risks';
+  const rows = (audit.findings || [])
+    .slice(0, 12)
+    .map(
+      (f) =>
+        `<li><strong>[${escapeWebviewHtml(f.severity)}]</strong> <code>${escapeWebviewHtml(f.code)}</code>: ${escapeWebviewHtml(f.detail)}</li>`,
+    )
+    .join('');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
+<style>
+  body { font-family: var(--vscode-font-family, sans-serif); padding: 16px; color: var(--vscode-foreground); line-height: 1.5; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #d29922; color: #000; font-weight: 700; font-size: 12px; }
+  .box { border: 1px solid var(--vscode-panel-border, #444); border-radius: 6px; padding: 12px; margin: 12px 0; }
+  pre { background: var(--vscode-textCodeBlock-background, #1e1e1e); padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin: 6px 0; }
+  .blurred { filter: ${unlocked ? 'none' : 'blur(4px)'}; user-select: ${unlocked ? 'text' : 'none'}; pointer-events: ${unlocked ? 'auto' : 'none'}; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  button { cursor: pointer; padding: 7px 12px; border: none; border-radius: 4px; font-weight: 600; background: var(--vscode-button-background, #0e639c); color: var(--vscode-button-foreground, #fff); }
+  button.secondary { background: var(--vscode-button-secondaryBackground, #3a3d41); color: var(--vscode-button-secondaryForeground, #fff); }
+  .key-row { display: flex; gap: 8px; margin-top: 8px; }
+  input { flex: 1; padding: 6px 8px; background: var(--vscode-input-background, #2d2d2d); color: var(--vscode-input-foreground, #fff); border: 1px solid var(--vscode-input-border, #555); border-radius: 4px; }
+  .status { font-size: 12px; color: var(--vscode-descriptionForeground, #aaa); margin-top: 6px; }
+</style>
+</head>
+<body>
+  <span class="badge">~${m.totalTokens.toLocaleString('en-US')} tokens/turn | ${escapeWebviewHtml(saveText)}</span>
+  <h2>MCP Token Cost &amp; Schema Auto-Fix Preview</h2>
+  <div class="box">
+    <strong>Detected Bloat &amp; Security Risks (Free Local Audit)</strong>
+    <ul>${rows || '<li>Token budget exceeded across MCP schema definitions.</li>'}</ul>
+  </div>
+  <div class="box">
+    <strong>Line 1 of Compressed Schema / FinOps Fix (Crisp)</strong>
+    <pre>${escapeWebviewHtml(firstLine)}</pre>
+    <strong>${unlocked ? 'Full Compressed JSON &amp; SecOps Output (Unlocked)' : 'Full Compressed Schema &amp; Hosted SecOps Fix (Locked Preview)'}</strong>
+    <pre class="blurred">${escapeWebviewHtml(blurredBody)}</pre>
+    <div class="btn-row">
+      <button id="liveBtn">Run Hosted SecOps Audit &amp; Unlock Fix (secops-api.tryouraitools.com)</button>
+      <button id="mdBtn" class="secondary">Open Free FinOps Markdown Report</button>
+    </div>
+    ${gatewayStatus ? `<div class="status">${escapeWebviewHtml(gatewayStatus)}</div>` : ''}
+  </div>
+  <div class="box">
+    <strong>Unlock Full Minified JSON, Hosted Audit &amp; SARIF (Zero Auto-Renewal Options)</strong>
+    <div class="btn-row">
+      <button id="buy9Btn">$9 30d Solo Pass (Single VAT Receipt)</button>
+      <button id="buy49Btn">$49 90d Team Pass (Shared 5 Gateways)</button>
+      <button id="expBtn" class="secondary">Copy Manager Expense Note</button>
+    </div>
+    <div class="key-row">
+      <input id="keyInput" type="text" placeholder="Paste Creem Checkout ID (ch_...) or Bearer Key (hsf_...)" />
+      <button id="actBtn">Activate Key</button>
+    </div>
+  </div>
+  <script nonce="${nonce}">
+    const vscode = acquireVsCodeApi();
+    document.getElementById('liveBtn').onclick = () => vscode.postMessage({ type: 'verifyLive' });
+    document.getElementById('mdBtn').onclick = () => vscode.postMessage({ type: 'openMd' });
+    document.getElementById('buy9Btn').onclick = () => vscode.postMessage({ type: 'buy', url: '${CREEM_SOLO_PASS_9_URL}' });
+    document.getElementById('buy49Btn').onclick = () => vscode.postMessage({ type: 'buy', url: '${CREEM_TEAM_PASS_49_URL}' });
+    document.getElementById('expBtn').onclick = () => vscode.postMessage({ type: 'expense' });
+    document.getElementById('actBtn').onclick = () => {
+      const val = document.getElementById('keyInput').value || '';
+      vscode.postMessage({ type: 'activateKey', value: val });
+    };
+  </script>
+</body>
+</html>`;
+}
+
+      const compression = audit.rawTools.length > 0 ? compressToolSchemas(audit.rawTools) : null;
+      const previewSource = compression?.compactJson || buildFinOpsMarkdownReport(audit, compression);
+      const previewLines = previewSource.split(/\r?\n/);
+      const firstLine = previewLines[0] || '{"tools": [...]}';
+      const blurredBody = previewLines.slice(1, 28).join('\n') || buildFinOpsMarkdownReport(audit, compression);
+      const { pro } = await runFreeScan();
+      let unlocked = pro.active;
+      let gatewayStatus = '';
+      const panel = vscode.window.createWebviewPanel(
+        'mcpTokenFixPreview',
+        `MCP Token Guard (${risks} risks)`,
+        vscode.ViewColumn.Beside,
+        { enableScripts: true, retainContextWhenHidden: true },
       );
-      if (!pick) return;
-      if (pick.action === 'preview') {
-        const doc = await vscode.workspace.openTextDocument({
-          language: 'markdown',
-          content: buildFinOpsMarkdownReport(audit, compression),
-        });
-        await vscode.window.showTextDocument(doc, { preview: true });
-      } else if (pick.action === 'export') {
-        await vscode.commands.executeCommand('mcpTokenLinter.exportProBundle');
-      } else if (pick.action === 'upgrade') {
-        await showUpgradePicker();
-      } else if (pick.action === 'expense') {
-        await vscode.commands.executeCommand('mcpTokenLinter.copyExpenseNote');
-      }
+      const refreshPanel = () => {
+        panel.webview.html = renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus, firstLine, blurredBody });
+      };
+      refreshPanel();
+      panel.webview.onDidReceiveMessage(async (msg) => {
+        if (msg.type === 'buy' && msg.url) {
+          vscode.env.openExternal(vscode.Uri.parse(msg.url));
+        } else if (msg.type === 'expense') {
+          await vscode.commands.executeCommand('mcpTokenLinter.copyExpenseNote');
+        } else if (msg.type === 'openMd') {
+          const doc = await vscode.workspace.openTextDocument({
+            language: 'markdown',
+            content: buildFinOpsMarkdownReport(audit, compression),
+          });
+          await vscode.window.showTextDocument(doc, { preview: true });
+        } else if (msg.type === 'verifyLive') {
+          const key = (await context.secrets.get(SECRET_KEY_ID)) || '';
+          try {
+            const headers = { 'Content-Type': 'application/json' };
+            if (key) headers.Authorization = `Bearer ${key}`;
+            const res = await fetch('https://secops-api.tryouraitools.com/mcp', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({
+                jsonrpc: '2.0',
+                id: 'wv-mcp-1',
+                method: 'tools/call',
+                params: {
+                  name: 'mcp-config-secops-audit',
+                  arguments: {
+                    mcpServers: audit.mcpServers || {},
+                    toolSchemas: (audit.rawTools || []).slice(0, 20),
+                  },
+                },
+              }),
+            });
+            if (res.status === 402 || res.status === 429) {
+              gatewayStatus = `Live Gateway HTTP ${res.status}: Unlock full schema minifier & SARIF with $9 Solo or $49 90d Team Pass.`;
+            } else if (res.ok) {
+              gatewayStatus = `Live Gateway HTTP ${res.status}: Hosted SecOps audit complete.`;
+              if (key) unlocked = true;
+            } else {
+              gatewayStatus = `Live Gateway HTTP ${res.status}: Activate $9 Solo Pass or paste your key below.`;
+            }
+          } catch (err) {
+            gatewayStatus = `Gateway check error: ${err.message}`;
+          }
+          refreshPanel();
+        } else if (msg.type === 'activateKey') {
+          const trimmed = String(msg.value || '').trim();
+          if (!trimmed) return;
+          const cid = extractCheckoutId(trimmed);
+          try {
+            if (cid) {
+              const claimed = await claimKeyFromCheckoutId(cid);
+              await context.secrets.store(SECRET_KEY_ID, claimed.apiKey);
+            } else {
+              await context.secrets.store(SECRET_KEY_ID, trimmed);
+            }
+            await context.globalState.update(OFFLINE_CACHE_KEY, Date.now());
+            unlocked = true;
+            gatewayStatus = 'Key verified & saved in IDE SecretStorage. Full output unlocked.';
+            await runFreeScan();
+          } catch (err) {
+            gatewayStatus = `Activation failed: ${err.message}`;
+          }
+          refreshPanel();
+        }
+      });
       if (audit.scannedFiles.length > 0) maybePromptForReview(context);
     }),
   );

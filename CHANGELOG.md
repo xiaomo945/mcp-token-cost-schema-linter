@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6 (2026-12-26)
+- Fixed `homepage` URL to `/tools/mcp-token-calculator/` and aligned marketplace description (`<=180` chars) and `10` focused keywords (`KB_20`).
+- Upgraded StatusBar click into an interactive Auto-Fix Webview Panel (`createWebviewPanel`) with CSS-blurred schema compression diff preview, live `secops-api.tryouraitools.com` gateway call, `$9` 30d Solo / `$49` 90d Team Pass Creem checkouts, and inline `ch_...` activation.
+
 ## 1.0.5 (2026-12-26)
 - Added lazy `onLanguage:json` / `jsonc` + active/opened editor auto-scan so standalone `mcp.json` opens activate Status Bar token & risk counts with zero popups.
 - Upgraded Status Bar click action into a 1-click Schema Compression Preview (`Save -30% to -60%`) & Pro QuickPick with `Copy Manager Expense Note`.
