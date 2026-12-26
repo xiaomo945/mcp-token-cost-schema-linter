@@ -4,7 +4,8 @@
 
 Stop MCP server tool definitions from silently burning **5,000-25,000 wasted tokens per turn** in Cursor, Claude Desktop, Windsurf, and VS Code. Company card friendly: instant Creem PDF/VAT receipt, free local scan + optional Pro schema compression & SARIF CI export (zero IDE account required).
 
-> **Free Local Scan + Optional Pro (1-Field IDE Key Activation, No Account Required):**
+> **Free Local Scan + Free Browser Calculator & Optional Pro (1-Field IDE Key Activation, No Account Required):**
+> - **Free Online MCP Token Cost Calculator**: [tryouraitools.com/tools/mcp-token-calculator/](https://tryouraitools.com/tools/mcp-token-calculator/?utm_source=github&utm_medium=readme&utm_campaign=mcp_token_linter)
 > - **Pro Monthly ($49/mo, 15,000 live Hosted SecOps/FinOps checks/mo, cancel anytime)**: [Get Pro via Creem](https://www.creem.io/product/prod_3jJIDneSqoc7ERfdSgDAFw)
 > - **Team Monthly ($149/mo, 75,000 live checks/mo for CI/CD teams)**: [Get Team via Creem](https://www.creem.io/product/prod_4TKWHkF3ryFThf6vxej1kP)
 > - **1-Step Activation**: Paste your Creem checkout ID (`ch_...`) directly into Command Palette -> `MCP Linter: Enter License Key or Creem Checkout ID` (14-day local offline grace cache, or claim online at [Hosted SecOps Gateway /claim](https://mcp-secops-finops-gateway.f76560453.workers.dev/claim)).
