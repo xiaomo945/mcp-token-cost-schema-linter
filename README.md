@@ -1,6 +1,8 @@
 # MCP Token Cost & Schema Linter (Open VSX, VS Code & GitHub Action)
 
-Stop MCP server tool definitions from silently burning **5,000-25,000 wasted tokens per turn** in Cursor, Claude Desktop, Windsurf, and VS Code. Free local scan + optional Pro schema compression & SARIF CI export (zero IDE account required).
+![MCP Token Cost & Schema Linter](media/banner.png)
+
+Stop MCP server tool definitions from silently burning **5,000-25,000 wasted tokens per turn** in Cursor, Claude Desktop, Windsurf, and VS Code. Company card friendly: instant Creem PDF/VAT receipt, free local scan + optional Pro schema compression & SARIF CI export (zero IDE account required).
 
 > **Free Local Scan + Optional Pro (1-Field IDE Key Activation, No Account Required):**
 > - **Pro Monthly ($49/mo, 15,000 live Hosted SecOps/FinOps checks/mo, cancel anytime)**: [Get Pro via Creem](https://www.creem.io/product/prod_3jJIDneSqoc7ERfdSgDAFw)
@@ -28,6 +30,11 @@ Stop MCP server tool definitions from silently burning **5,000-25,000 wasted tok
 ## Supported Files
 - `.cursor/mcp.json`, `.vscode/mcp.json`, `mcp.json`, `claude_desktop_config.json`
 - `tools.json`, `mcp-tools.json`, `*.tools.json`
+
+## Related Developer Security & Compliance Toolkits
+- **VibeCheck RLS & Claude Security Audit**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter)
+- **Full Developer & Indie Toolkit Catalog**: [tryouraitools.com/kit/](https://tryouraitools.com/kit/?utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter)
+- **Germany 2027 E-Rechnung / XRechnung API Sandbox**: [einvoice-api.tryouraitools.com/de-erechnung-2027/](https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter)
 
 ## Local Build & Test
 ```bash

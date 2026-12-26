@@ -138,6 +138,7 @@ const filesToInclude = [
   'src/extension.js',
   'src/cli.js',
   'media/icon.png',
+  'media/banner.png',
   'media/sidebar-icon.svg',
 ];
 

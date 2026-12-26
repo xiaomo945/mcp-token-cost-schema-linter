@@ -113,6 +113,7 @@ test('compressToolSchemas cuts 30%+ tokens and generates valid SARIF 2.1.0 + Fin
   assert.equal(sarif.runs[0].results.length, 1);
   const md = buildFinOpsMarkdownReport(audit, comp);
   assert.ok(md.includes('Pro Schema Compression'));
+  assert.ok(md.includes('utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter'));
 
   const remote = await verifyWithHostedSecOpsGateway(audit, 'hsf_ck_test', {
     fetchImpl: async () =>
