@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (2026-12-26)
+- Replaced `onStartupFinished` with lazy `workspaceContains` (`mcp.json`, `.mcp.json`, `.cursor/mcp.json`, `tools.json`, `package.json`) and command/view triggers for instant status bar token counting.
+- Added 1-click `MCP Linter: Copy Manager Expense Note` command in Sidebar, Pro prompt, and Command Palette for Creem VAT/PDF reimbursement.
+
+## 1.0.1 (2026-12-26)
+- Added UTM-attributed deep links in README, manifest, and FinOps Markdown Report for VibeCheck RLS/Claude Audit, Developer Toolkits, and Germany 2027 E-Rechnung Sandbox.
+
 ## 1.0.0 (2026-12-26)
 - Initial Open VSX, VS Code Marketplace, and GitHub Action release.
 - Free local zero-upload MCP token counter & JSON schema linter for `.cursor/mcp.json`, `claude_desktop_config.json`, `mcp.json`, and `tools.json`.

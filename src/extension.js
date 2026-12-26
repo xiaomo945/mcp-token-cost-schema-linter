@@ -24,6 +24,8 @@ const OFFLINE_CACHE_KEY = 'mcpTokenLinter.proVerifiedAt';
 const REVIEW_COUNT_KEY = 'mcpTokenLinter.successCount';
 const REVIEW_DISMISSED_KEY = 'mcpTokenLinter.reviewDismissed';
 const OFFLINE_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
+const MCP_EXPENSE_NOTE =
+  'Subject: Expense Request - MCP Token Cost & Schema Linter Pro ($49/mo Creem VAT Receipt)\n\nHi Manager,\nOur AI MCP configs are burning extra tokens per turn. Can I expense MCP Token Cost & Schema Linter Pro ($49/mo, cuts 30%-60% MCP schema tokens + live Hosted SecOps audit)? Creem issues an instant PDF/VAT receipt immediately at checkout.';
 const OPEN_VSX_REVIEW_URL = 'https://open-vsx.org/extension/flyinghippo/mcp-token-cost-schema-linter/reviews';
 const VSCODE_REVIEW_URL = 'https://marketplace.visualstudio.com/items?itemName=flyinghippo.mcp-token-cost-schema-linter&ssr=false#review-details';
 
@@ -102,6 +104,10 @@ class LinterTreeProvider {
         this.hasProKey ? 'Writes .mcp-token-linter/' : 'Cuts 30%-60% tokens + CI SARIF',
         { command: 'mcpTokenLinter.exportProBundle', title: 'Export Pro Bundle' },
       ),
+      new LinterItem('Copy Manager Expense Note', 'Company card + instant Creem PDF/VAT receipt', {
+        command: 'mcpTokenLinter.copyExpenseNote',
+        title: 'Copy Manager Expense Note',
+      }),
     ];
 
     if (this.lastAudit) {
@@ -304,6 +310,10 @@ function activate(context) {
 
   context.subscriptions.push(
     vscode.commands.registerCommand('mcpTokenLinter.openUpgrade', showUpgradePicker),
+    vscode.commands.registerCommand('mcpTokenLinter.copyExpenseNote', async () => {
+      await vscode.env.clipboard.writeText(MCP_EXPENSE_NOTE);
+      vscode.window.showInformationMessage('Copied Manager Expense Note + Creem PDF/VAT receipt wording to clipboard.');
+    }),
   );
 
   context.subscriptions.push(
@@ -314,9 +324,11 @@ function activate(context) {
           'Schema Compression (-30% to -60% tokens), Live Hosted SecOps Audit & SARIF Export require a Pro Key ($49/mo via Creem, no account required).',
           'Get Pro Key ($49/mo)',
           'Enter License Key',
+          'Copy Expense Note',
         );
         if (choice === 'Get Pro Key ($49/mo)') await showUpgradePicker();
         if (choice === 'Enter License Key') await vscode.commands.executeCommand('mcpTokenLinter.activateKey');
+        if (choice === 'Copy Expense Note') await vscode.commands.executeCommand('mcpTokenLinter.copyExpenseNote');
         return;
       }
       if (!root) {

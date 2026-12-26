@@ -12,7 +12,7 @@ Stop MCP server tool definitions from silently burning **5,000-25,000 wasted tok
 > - **Free Online MCP Token Cost Calculator**: [tryouraitools.com/tools/mcp-token-calculator/](https://tryouraitools.com/tools/mcp-token-calculator/?utm_source=github&utm_medium=readme&utm_campaign=mcp_token_linter)
 > - **Pro Monthly ($49/mo, 15,000 live Hosted SecOps/FinOps checks/mo, cancel anytime)**: [Get Pro via Creem](https://www.creem.io/product/prod_3jJIDneSqoc7ERfdSgDAFw)
 > - **Team Monthly ($149/mo, 75,000 live checks/mo for CI/CD teams)**: [Get Team via Creem](https://www.creem.io/product/prod_4TKWHkF3ryFThf6vxej1kP)
-> - **1-Step Activation**: Paste your Creem checkout ID (`ch_...`) directly into Command Palette -> `MCP Linter: Enter License Key or Creem Checkout ID` (14-day local offline grace cache, or claim online at [Hosted SecOps Gateway /claim](https://mcp-secops-finops-gateway.f76560453.workers.dev/claim)).
+> - **1-Step Activation & Company Card Reimbursement**: Paste your Creem checkout ID (`ch_...`) via `MCP Linter: Enter License Key or Creem Checkout ID` (14-day local offline grace cache, or claim online at [Hosted SecOps Gateway /claim](https://mcp-secops-finops-gateway.f76560453.workers.dev/claim)), or run `MCP Linter: Copy Manager Expense Note`.
 
 | Capability | Free (Built-In Local) | Pro ($49/mo) | Team ($149/mo) |
 | :--- | :---: | :---: | :---: |

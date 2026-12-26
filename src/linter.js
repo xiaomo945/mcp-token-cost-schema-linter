@@ -545,8 +545,8 @@ function buildSarifReport(audit, rootDir = '') {
         tool: {
           driver: {
             name: 'MCP Token Cost & Schema Linter',
-            version: '1.0.0',
-            informationUri: 'https://tryouraitools.com/',
+            version: '1.0.1',
+            informationUri: 'https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter',
           },
         },
         results,
@@ -579,7 +579,14 @@ function buildFinOpsMarkdownReport(audit, compression = null) {
   } else {
     lines.push('| Severity | Rule | Target | Location | Detail |', '| :--- | :--- | :--- | :--- | :--- |', ...rows);
   }
-  lines.push('');
+  lines.push(
+    '',
+    '---',
+    '- **Web Security Audit**: https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter',
+    '- **Developer Toolkits**: https://tryouraitools.com/kit/?utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter',
+    '- **EU E-Invoice 2027 Sandbox**: https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter',
+    '',
+  );
   return lines.join('\n');
 }
 

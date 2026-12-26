@@ -2,7 +2,7 @@
   "name": "mcp-token-cost-schema-linter",
   "displayName": "MCP Token Cost & Schema Linter",
   "description": "Free real-time MCP token counter & JSON schema linter for Cursor, Claude & VS Code: catches 5k-25k token schema bloat, missing param descriptions, hardcoded secrets, and unsafe npx -y configs.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
@@ -36,7 +36,18 @@
     "security-audit"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "onCommand:mcpTokenLinter.scanWorkspace",
+    "onCommand:mcpTokenLinter.exportProBundle",
+    "onCommand:mcpTokenLinter.activateKey",
+    "onCommand:mcpTokenLinter.openUpgrade",
+    "onCommand:mcpTokenLinter.clearKey",
+    "onCommand:mcpTokenLinter.copyExpenseNote",
+    "onView:mcpTokenLinterView",
+    "workspaceContains:**/mcp.json",
+    "workspaceContains:**/.mcp.json",
+    "workspaceContains:**/.cursor/mcp.json",
+    "workspaceContains:**/tools.json",
+    "workspaceContains:**/package.json"
   ],
   "main": "./src/extension.js",
   "scripts": {
@@ -82,6 +93,10 @@
       {
         "command": "mcpTokenLinter.clearKey",
         "title": "MCP Linter: Clear Saved Pro Key"
+      },
+      {
+        "command": "mcpTokenLinter.copyExpenseNote",
+        "title": "MCP Linter: Copy Manager Expense Note (Company Card / VAT Receipt)"
       }
     ]
   }
