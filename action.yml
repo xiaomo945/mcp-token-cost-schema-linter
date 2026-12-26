@@ -1,0 +1,34 @@
+name: 'MCP Token Cost & Schema Linter'
+description: 'Audit mcp.json & MCP tool schemas in CI/CD for 5k-25k token bloat, missing param descriptions, hardcoded secrets, and unpinned npx -y commands.'
+branding:
+  icon: 'zap'
+  color: 'blue'
+inputs:
+  working-directory:
+    description: 'Directory to scan for mcp.json and tools.json files'
+    required: false
+    default: '.'
+  max-tokens:
+    description: 'Fail CI if combined MCP tool schema overhead exceeds this token budget'
+    required: false
+    default: '4000'
+  sarif-output:
+    description: 'Optional output path for SARIF 2.1.0 report'
+    required: false
+    default: ''
+runs:
+  using: 'composite'
+  steps:
+    - name: Run MCP Token Cost & Schema Linter
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_WORKING_DIR: ${{ inputs.working-directory }}
+        INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+      run: |
+        ARGS=(--dir "$INPUT_WORKING_DIR" --max-tokens "$INPUT_MAX_TOKENS")
+        if [ -n "$INPUT_SARIF_OUTPUT" ]; then
+          ARGS+=(--sarif "$INPUT_SARIF_OUTPUT")
+        fi
+        node "$ACTION_PATH/src/cli.js" "${ARGS[@]}"
