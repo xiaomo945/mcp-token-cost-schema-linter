@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 (2026-12-26)
+- Added lazy `onLanguage:json` / `jsonc` + active/opened editor auto-scan so standalone `mcp.json` opens activate Status Bar token & risk counts with zero popups.
+- Upgraded Status Bar click action into a 1-click Schema Compression Preview (`Save -30% to -60%`) & Pro QuickPick with `Copy Manager Expense Note`.
+
 ## 1.0.4 (2026-12-26)
 - Migrated Hosted SecOps MCP & Creem key-claim endpoints from `*.workers.dev` to branded custom domain `https://secops-api.tryouraitools.com` for enterprise procurement trust.
 

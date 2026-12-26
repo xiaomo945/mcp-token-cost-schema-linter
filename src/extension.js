@@ -225,10 +225,10 @@ function activate(context) {
     const kLabel = m.totalTokens >= 1000 ? `${(m.totalTokens / 1000).toFixed(1)}k` : String(m.totalTokens);
     const risks = m.criticalCount + m.highCount + m.warnCount;
     if (m.overBudget || m.criticalCount > 0) {
-      statusBar.text = `$(zap) MCP Tokens: ${kLabel} (${risks} risk${risks === 1 ? '' : 's'})`;
+      statusBar.text = `$(zap) MCP Tokens: ${kLabel} (${risks} risk${risks === 1 ? '' : 's'} - Fix)`;
       statusBar.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
     } else if (audit.scannedFiles.length > 0) {
-      statusBar.text = `$(zap) MCP Tokens: ${kLabel}`;
+      statusBar.text = risks > 0 ? `$(zap) MCP Tokens: ${kLabel} (${risks} warn)` : `$(zap) MCP Tokens: ${kLabel}`;
       statusBar.backgroundColor = undefined;
     } else {
       statusBar.text = '$(zap) MCP Linter';
@@ -247,7 +247,14 @@ function activate(context) {
   async function runFreeScan() {
     const folders = vscode.workspace.workspaceFolders || [];
     const root = folders[0]?.uri?.fsPath || '';
-    const audit = root ? scanWorkspace(root) : summarizeAudit([], [], [], 0, [], null);
+    let audit = root ? scanWorkspace(root) : summarizeAudit([], [], [], 0, [], null);
+    if (audit.scannedFiles.length === 0) {
+      const doc = vscode.window.activeTextEditor?.document;
+      if (doc && doc.uri?.scheme === 'file' && isSupportedFile(doc.uri.fsPath)) {
+        const res = scanMcpFileContent(doc.uri.fsPath, doc.getText());
+        audit = summarizeAudit([doc.uri.fsPath], res.findings, res.toolMetrics, res.totalTokens, res.rawTools, res.mcpServers);
+      }
+    }
     const pro = await hasValidProAccess();
     publishDiagnostics(diagnostics, audit);
     updateStatusBar(audit);
@@ -259,12 +266,62 @@ function activate(context) {
     vscode.commands.registerCommand('mcpTokenLinter.scanWorkspace', async () => {
       const { audit } = await runFreeScan();
       const m = audit.metrics;
-      vscode.window.showInformationMessage(
-        `MCP Token Linter: ${audit.scannedFiles.length} file(s) | ~${m.totalTokens.toLocaleString('en-US')} tokens/turn | ${m.criticalCount} CRIT, ${m.highCount} HIGH, ${m.warnCount} WARN.`,
-      );
-      if (audit.scannedFiles.length > 0) {
-        maybePromptForReview(context);
+      const risks = m.criticalCount + m.highCount + m.warnCount;
+      if (risks === 0 && !m.overBudget) {
+        vscode.window.showInformationMessage(
+          `MCP Token Linter: Clean (${audit.scannedFiles.length} file(s) | ~${m.totalTokens.toLocaleString('en-US')} tokens/turn).`,
+        );
+        if (audit.scannedFiles.length > 0) maybePromptForReview(context);
+        return;
       }
+
+      const compression = audit.rawTools.length > 0 ? compressToolSchemas(audit.rawTools) : null;
+      const saveHint = compression && compression.savedTokens > 0
+        ? `Save -${compression.savedPct}% (~${compression.savedTokens} tokens/turn)`
+        : 'Fix bloat & security warnings';
+
+      const pick = await vscode.window.showQuickPick(
+        [
+          {
+            label: `$(eye) Preview Schema Compression & FinOps Report (${saveHint})`,
+            description: 'Local preview before exporting compressed JSON & SARIF',
+            action: 'preview',
+          },
+          {
+            label: '$(shield) Export Compressed JSON, SARIF & Hosted SecOps Audit (Pro)',
+            description: 'Requires $49/mo Pro key (14-day offline grace via Creem)',
+            action: 'export',
+          },
+          {
+            label: '$(key) Unlock Pro ($49/mo / Team $149/mo) or Enter ch_... Key',
+            description: 'Instant 1-field Creem activation at secops-api.tryouraitools.com',
+            action: 'upgrade',
+          },
+          {
+            label: '$(note) Copy 60s Manager Expense Note',
+            description: 'Company card reimbursement wording + Creem VAT receipt',
+            action: 'expense',
+          },
+        ],
+        {
+          placeHolder: `MCP Linter: ~${m.totalTokens.toLocaleString('en-US')} tokens/turn | ${risks} risk(s) - Choose action`,
+        },
+      );
+      if (!pick) return;
+      if (pick.action === 'preview') {
+        const doc = await vscode.workspace.openTextDocument({
+          language: 'markdown',
+          content: buildFinOpsMarkdownReport(audit, compression),
+        });
+        await vscode.window.showTextDocument(doc, { preview: true });
+      } else if (pick.action === 'export') {
+        await vscode.commands.executeCommand('mcpTokenLinter.exportProBundle');
+      } else if (pick.action === 'upgrade') {
+        await showUpgradePicker();
+      } else if (pick.action === 'expense') {
+        await vscode.commands.executeCommand('mcpTokenLinter.copyExpenseNote');
+      }
+      if (audit.scannedFiles.length > 0) maybePromptForReview(context);
     }),
   );
 
@@ -380,8 +437,17 @@ function activate(context) {
   context.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument((doc) => {
       if (isSupportedFile(doc.uri.fsPath)) {
-        const res = scanMcpFileContent(doc.uri.fsPath, doc.getText());
-        if (res.findings.length > 0 || res.totalTokens > 0) runFreeScan();
+        runFreeScan();
+      }
+    }),
+    vscode.workspace.onDidOpenTextDocument((doc) => {
+      if (doc.uri?.scheme === 'file' && isSupportedFile(doc.uri.fsPath)) {
+        runFreeScan();
+      }
+    }),
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      if (editor?.document?.uri?.scheme === 'file' && isSupportedFile(editor.document.uri.fsPath)) {
+        runFreeScan();
       }
     }),
   );

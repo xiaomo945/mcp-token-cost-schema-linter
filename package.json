@@ -2,7 +2,7 @@
   "name": "mcp-token-cost-schema-linter",
   "displayName": "MCP Token Cost & Schema Linter",
   "description": "Free real-time MCP token counter & JSON schema linter for Cursor, Claude & VS Code: catches 5k-25k token schema bloat, missing param descriptions, hardcoded secrets, and unsafe npx -y configs.",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
@@ -47,7 +47,9 @@
     "workspaceContains:**/.mcp.json",
     "workspaceContains:**/.cursor/mcp.json",
     "workspaceContains:**/tools.json",
-    "workspaceContains:**/package.json"
+    "workspaceContains:**/package.json",
+    "onLanguage:json",
+    "onLanguage:jsonc"
   ],
   "main": "./src/extension.js",
   "scripts": {
