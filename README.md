@@ -2,6 +2,10 @@
 
 ![MCP Token Cost & Schema Linter](media/banner.png)
 
+- **Install on Open VSX (Cursor / Windsurf / VSCodium)**: [open-vsx.org/extension/flyinghippo/mcp-token-cost-schema-linter](https://open-vsx.org/extension/flyinghippo/mcp-token-cost-schema-linter)
+- **GitHub Marketplace Action**: [github.com/marketplace/actions/mcp-token-cost-schema-linter](https://github.com/marketplace/actions/mcp-token-cost-schema-linter)
+- **Free Companion Web Tool**: [tryouraitools.com/tools/mcp-token-calculator/](https://tryouraitools.com/tools/mcp-token-calculator/?utm_source=github&utm_medium=readme&utm_campaign=mcp_linter)
+
 Stop MCP server tool definitions from silently burning **5,000-25,000 wasted tokens per turn** in Cursor, Claude Desktop, Windsurf, and VS Code. Company card friendly: instant Creem PDF/VAT receipt, free local scan + optional Pro schema compression & SARIF CI export (zero IDE account required).
 
 > **Free Local Scan + Free Browser Calculator & Optional Pro (1-Field IDE Key Activation, No Account Required):**
