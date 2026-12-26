@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4 (2026-12-26)
+- Migrated Hosted SecOps MCP & Creem key-claim endpoints from `*.workers.dev` to branded custom domain `https://secops-api.tryouraitools.com` for enterprise procurement trust.
+
 ## 1.0.3 (2026-12-26)
 - Replaced `onStartupFinished` with lazy `workspaceContains` (`mcp.json`, `.mcp.json`, `.cursor/mcp.json`, `tools.json`, `package.json`) and command/view triggers for instant status bar token counting.
 - Added 1-click `MCP Linter: Copy Manager Expense Note` command in Sidebar, Pro prompt, and Command Palette for Creem VAT/PDF reimbursement.

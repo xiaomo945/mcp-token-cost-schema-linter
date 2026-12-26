@@ -3,9 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HOSTED_SECOPS_MCP_URL = 'https://mcp-secops-finops-gateway.f76560453.workers.dev/mcp';
-const KEY_CLAIM_URL = 'https://mcp-secops-finops-gateway.f76560453.workers.dev/claim';
-const KEY_CLAIM_API_URL = 'https://mcp-secops-finops-gateway.f76560453.workers.dev/v1/keys/claim';
+const HOSTED_SECOPS_MCP_URL = 'https://secops-api.tryouraitools.com/mcp';
+const KEY_CLAIM_URL = 'https://secops-api.tryouraitools.com/claim';
+const KEY_CLAIM_API_URL = 'https://secops-api.tryouraitools.com/v1/keys/claim';
 const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_3jJIDneSqoc7ERfdSgDAFw';
 const CREEM_TEAM_MONTHLY_URL = 'https://www.creem.io/product/prod_4TKWHkF3ryFThf6vxej1kP';
 

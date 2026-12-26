@@ -132,7 +132,7 @@ test('compressToolSchemas cuts 30%+ tokens and generates valid SARIF 2.1.0 + Fin
 
 test('1-step Creem checkout_id activation and pure Track B manifest/README compliance', async () => {
   assert.equal(extractCheckoutId('ch_secops_49_abc'), 'ch_secops_49_abc');
-  assert.equal(extractCheckoutId('https://mcp-secops-finops-gateway.f76560453.workers.dev/claim?checkout_id=ch_secops_99'), 'ch_secops_99');
+  assert.equal(extractCheckoutId('https://secops-api.tryouraitools.com/claim?checkout_id=ch_secops_99'), 'ch_secops_99');
   const claimed = await claimKeyFromCheckoutId('ch_secops_49_abc', {
     fetchImpl: async () => new Response(JSON.stringify({ ok: true, apiKey: 'hsf_ck_live123', tier: 'pro', monthlyQuota: 15000 }), { status: 200 }),
   });
