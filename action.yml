@@ -1,5 +1,5 @@
 name: 'MCP Token Cost & Schema Linter'
-description: 'Audit mcp.json & MCP tool schemas in CI/CD for 5k-25k token bloat, missing param descriptions, hardcoded secrets, and unpinned npx -y commands.'
+description: 'Audit mcp.json & MCP tool schemas in CI for token bloat, missing descriptions & hardcoded secrets.'
 branding:
   icon: 'zap'
   color: 'blue'
