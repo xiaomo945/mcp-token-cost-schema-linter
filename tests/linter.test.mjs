@@ -121,7 +121,7 @@ test('compressToolSchemas cuts 30%+ tokens and generates valid SARIF 2.1.0 + Fin
         JSON.stringify({
           jsonrpc: '2.0',
           id: 'ext-secops-lint',
-          result: { content: [{ type: 'text', text: JSON.stringify({ findings: [{ code: 'REMOTE_CHECK', severity: 'HIGH', target: 'search_docs', message: 'High token count' }] }) }] },
+          result: { isError: false, content: [{ type: 'text', text: JSON.stringify({ mode: 'mcp-least-privilege-lint', verdict: 'REVIEW', summary: { findingCount: 1, serversAudited: 0, toolSchemasAudited: rawTools.length }, findings: [{ code: 'REMOTE_CHECK', severity: 'HIGH', target: 'search_docs', message: 'High token count' }] }) }] },
         }),
         { status: 200 },
       ),
@@ -149,4 +149,21 @@ test('1-step Creem checkout_id activation and pure Track B manifest/README compl
   const readme = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'README.md'), 'utf8');
   const redlineRx = new RegExp(['perm' + 'anent', 'life' + 'time', 'for' + 'ever', ['useaitools', 'me'].join('\\.'), '\\u2014'].join('|'), 'i');
   assert.equal(redlineRx.test(readme), false);
+});
+test('hosted errors and incomplete results are never a clean report', async () => {
+  const audit = { rawTools: [{name:'demo'}], scannedFiles:['tools.json'] };
+  const clean = {mode:'mcp-least-privilege-lint', verdict:'PASS', summary:{findingCount:0, toolSchemasAudited:1, serversAudited:0}, findings:[]};
+  const rpc = (data, error=false) => ({jsonrpc:'2.0', id:'ext-secops-lint', result:{isError:error,content:[{type:'text',text:JSON.stringify(data)}]}});
+  const run = body => verifyWithHostedSecOpsGateway(audit,'',{fetchImpl:async (_,init)=>{
+    assert.equal(JSON.parse(init.body).params.name,'mcp-least-privilege-lint');
+    return Response.json(body);
+  }});
+  for (const bad of [rpc(clean,true),{error:{code:-1}}, {},rpc({}),rpc({...clean,verdict:'FAIL'}),
+    {...rpc(clean),id:'unrelated'},rpc({...clean,summary:{...clean.summary,toolSchemasAudited:0}})]) {
+    await assert.rejects(run(bad));
+  }
+  assert.deepEqual(await run(rpc(clean)),[]);
+  const issue={ruleId:'MISSING_DESCRIPTION',severity:'WARN',detail:'Add a description.'};
+  const rows=await run(rpc({...clean,verdict:'REVIEW',summary:{...clean.summary,findingCount:1},findings:[issue]}));
+  assert.equal(rows[0].code,issue.ruleId);
 });

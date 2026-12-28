@@ -482,7 +482,7 @@ async function verifyWithHostedSecOpsGateway(audit, apiKey, { fetchImpl = fetch 
   const args = {};
   if (audit.mcpServers) args.mcpServers = audit.mcpServers;
   if (Array.isArray(audit.rawTools) && audit.rawTools.length > 0) args.toolSchemas = audit.rawTools.slice(0, 40);
-  if (!args.mcpServers && !args.toolSchemas) return [];
+  if (!Object.keys(args.mcpServers || {}).length && !args.toolSchemas) throw new Error('No MCP input to check');
 
   const headers = { 'Content-Type': 'application/json' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
@@ -501,21 +501,27 @@ async function verifyWithHostedSecOpsGateway(audit, apiKey, { fetchImpl = fetch 
     throw new Error(`Hosted SecOps MCP returned HTTP ${res.status}`);
   }
   const rpc = await res.json();
-  const txt = rpc?.result?.content?.[0]?.text || '';
-  if (!txt) return [];
-  let parsed;
-  try {
-    parsed = JSON.parse(txt);
-  } catch {
-    return [];
+  if (rpc?.jsonrpc !== '2.0' || rpc.id !== 'ext-secops-lint' || rpc.error ||
+      rpc.result?.isError !== false || rpc.result.content?.[0]?.type !== 'text') {
+    throw new Error('Hosted check did not return a successful tool result');
   }
-  const remoteFindings = Array.isArray(parsed?.findings) ? parsed.findings : [];
+  const parsed = JSON.parse(rpc.result.content[0].text);
+  const remoteFindings = parsed?.findings;
+  if (parsed?.mode !== 'mcp-least-privilege-lint' || !Array.isArray(remoteFindings) ||
+      parsed.summary?.findingCount !== remoteFindings.length ||
+      parsed.summary?.serversAudited !== Object.keys(args.mcpServers || {}).length ||
+      parsed.summary?.toolSchemasAudited !== (args.toolSchemas || []).length ||
+      !['PASS','REVIEW','FAIL'].includes(parsed.verdict) ||
+      (parsed.verdict !== 'PASS' && !remoteFindings.length) ||
+      remoteFindings.some(row => !row || typeof (row.ruleId || row.code) !== 'string')) {
+    throw new Error('Incomplete hosted audit result');
+  }
   return remoteFindings.map((rf) => ({
-    code: String(rf.code || 'HOSTED_SECOPS_FINDING'),
+    code: String(rf.ruleId || rf.code || 'HOSTED_SECOPS_FINDING'),
     severity: String(rf.severity || 'HIGH').toUpperCase(),
     filePath: audit.scannedFiles[0] || '',
     line: 1,
-    target: String(rf.target || 'hosted-mcp'),
+    target: String(rf.target || rf.server || rf.tool || 'hosted-mcp'),
     detail: `HOSTED AUDIT: ${String(rf.message || rf.detail || 'Security or token risk detected.')}`,
   }));
 }

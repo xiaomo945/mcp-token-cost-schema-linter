@@ -197,6 +197,21 @@ function createQuickFixProvider() {
   };
 }
 
+async function confirmHosted(audit, exportMode = false) {
+  const count = Object.keys(audit.mcpServers || {}).length;
+  const tools = (audit.rawTools || []).length;
+  if (!count && !tools) return false;
+  const choice = 'Send for this check';
+  const actions = exportMode ? ['Export locally', choice] : [choice];
+  const answer = await vscode.window.showWarningMessage(
+    'Send MCP configuration to secops-api.tryouraitools.com?',
+    { modal: true, detail: `Includes ${count} server configurations (including environment values) and the first ${Math.min(40, tools)} of ${tools} tool schemas. Remove private data first. A successful call uses hosted quota.` },
+    ...actions,
+  );
+  if (!answer && exportMode) return null;
+  return answer === choice;
+}
+
 function activate(context) {
   const diagnostics = vscode.languages.createDiagnosticCollection('mcp-token-cost-schema-linter');
   const treeProvider = new LinterTreeProvider();
@@ -394,36 +409,17 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
           });
           await vscode.window.showTextDocument(doc, { preview: true });
         } else if (msg.type === 'verifyLive') {
-          const key = (await context.secrets.get(SECRET_KEY_ID)) || '';
-          try {
-            const headers = { 'Content-Type': 'application/json' };
-            if (key) headers.Authorization = `Bearer ${key}`;
-            const res = await fetch('https://secops-api.tryouraitools.com/mcp', {
-              method: 'POST',
-              headers,
-              body: JSON.stringify({
-                jsonrpc: '2.0',
-                id: 'wv-mcp-1',
-                method: 'tools/call',
-                params: {
-                  name: 'mcp-config-secops-audit',
-                  arguments: {
-                    mcpServers: audit.mcpServers || {},
-                    toolSchemas: (audit.rawTools || []).slice(0, 20),
-                  },
-                },
-              }),
-            });
-            if (res.status === 402 || res.status === 429) {
-              gatewayStatus = `Live Gateway HTTP ${res.status}: Unlock full schema minifier & SARIF with $9 Solo or $49 90d Team Pass.`;
-            } else if (res.ok) {
-              gatewayStatus = `Live Gateway HTTP ${res.status}: Hosted SecOps audit complete.`;
-              if (key) unlocked = true;
-            } else {
-              gatewayStatus = `Live Gateway HTTP ${res.status}: Activate $9 Solo Pass or paste your key below.`;
+          if (!await confirmHosted(audit)) {
+            gatewayStatus = 'No data sent. Hosted check skipped.';
+          } else {
+            try {
+              const key = (await context.secrets.get(SECRET_KEY_ID)) || '';
+              const findings = await verifyWithHostedSecOpsGateway(audit, key);
+              const total = (audit.rawTools || []).length;
+              gatewayStatus = `Hosted check returned ${findings.length} findings. Schemas checked: ${Math.min(total, 40)} of ${total}.`;
+            } catch {
+              gatewayStatus = 'Hosted check unavailable or invalid. No verified result. Check quota and configuration.';
             }
-          } catch (err) {
-            gatewayStatus = `Gateway check error: ${err.message}`;
           }
           refreshPanel();
         } else if (msg.type === 'activateKey') {
@@ -519,14 +515,20 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
         return;
       }
 
+      const send = await confirmHosted(audit, true);
+      if (send === null) return;
       let mergedFindings = [...audit.findings];
-      try {
-        const remoteFindings = await verifyWithHostedSecOpsGateway(audit, pro.key);
-        await context.globalState.update(OFFLINE_CACHE_KEY, Date.now());
-        mergedFindings = [...remoteFindings, ...mergedFindings];
-      } catch (err) {
-        if (!pro.withinOfflineGrace) {
-          vscode.window.showWarningMessage(`Live SecOps check unavailable (${err.message}); exporting local compression & SARIF.`);
+      let coverage = 'Local only. Hosted check skipped.';
+      if (send) {
+        try {
+          const remoteFindings = await verifyWithHostedSecOpsGateway(audit, pro.key);
+          const total = audit.rawTools.length;
+          coverage = `Hosted check returned ${remoteFindings.length} findings. Schemas checked: ${Math.min(total, 40)} of ${total}.`;
+          mergedFindings = [...remoteFindings, ...mergedFindings];
+          await context.globalState.update(OFFLINE_CACHE_KEY, Date.now());
+        } catch {
+          coverage = 'Local only. Hosted check unavailable or invalid.';
+          vscode.window.showWarningMessage(coverage);
         }
       }
 
@@ -542,9 +544,11 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
 
       const outDir = path.join(root, '.mcp-token-linter');
       fs.mkdirSync(outDir, { recursive: true });
-      fs.writeFileSync(path.join(outDir, 'report.sarif.json'), JSON.stringify(buildSarifReport(finalAudit, root), null, 2), 'utf8');
+      const sarif = buildSarifReport(finalAudit, root);
+      sarif.runs[0].properties = { ...sarif.runs[0].properties, hostedCoverage: coverage };
+      fs.writeFileSync(path.join(outDir, 'report.sarif.json'), JSON.stringify(sarif, null, 2), 'utf8');
       const mdPath = path.join(outDir, 'FINOPS_REPORT.md');
-      fs.writeFileSync(mdPath, buildFinOpsMarkdownReport(finalAudit, compression), 'utf8');
+      fs.writeFileSync(mdPath, coverage + '\n\n' + buildFinOpsMarkdownReport(finalAudit, compression), 'utf8');
       if (compression) {
         fs.writeFileSync(path.join(outDir, 'minified-tools.json'), compression.compactJson, 'utf8');
       }
