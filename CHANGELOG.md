@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7 (release candidate)
+- Correct the hosted tool name and validate response coverage. Refuse redirects and limit requests to 15 seconds.
+- Ask before sending and mark local-only exports in Markdown and SARIF.
+
 ## 1.0.6 (2026-12-26)
 - Fixed `homepage` URL to `/tools/mcp-token-calculator/` and aligned marketplace description (`<=180` chars) and `10` focused keywords (`KB_20`).
 - Upgraded StatusBar click into an interactive Auto-Fix Webview Panel (`createWebviewPanel`) with CSS-blurred schema compression diff preview, live `secops-api.tryouraitools.com` gateway call, `$9` 30d Solo / `$49` 90d Team Pass Creem checkouts, and inline `ch_...` activation.

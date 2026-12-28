@@ -359,7 +359,7 @@ function scanWorkspace(rootDir) {
       filePath: files[0] || '',
       line: 1,
       target: 'workspace',
-      detail: `Combined MCP definitions consume ~${totalTokens.toLocaleString('en-US')} tokens per turn (~$${estimateMonthlyUsdPer1kTurns(totalTokens)}/1k Sonnet turns). Run Pro Schema Compression to cut 30%-60% overhead.`,
+      detail: `Combined MCP definitions consume ~${totalTokens.toLocaleString('en-US')} tokens per turn (~$${estimateMonthlyUsdPer1kTurns(totalTokens)}/1k Sonnet turns). Review verbose definitions and measure the effect before deploying.`,
     });
   }
 
@@ -488,6 +488,8 @@ async function verifyWithHostedSecOpsGateway(audit, apiKey, { fetchImpl = fetch 
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
   const res = await fetchImpl(HOSTED_SECOPS_MCP_URL, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000),
     method: 'POST',
     headers,
     body: JSON.stringify({

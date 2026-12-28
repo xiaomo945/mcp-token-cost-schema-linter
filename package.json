@@ -1,8 +1,8 @@
 {
   "name": "mcp-token-cost-schema-linter",
   "displayName": "MCP Token Cost & Schema Linter",
-  "description": "Free MCP token counter & JSON schema linter catching 5k-25k token bloat, missing param descriptions, hardcoded secrets & unsafe npx -y configs.",
-  "version": "1.0.6",
+  "description": "Free MCP token counter & JSON schema linter flagging token budget overruns, missing param descriptions, hardcoded secrets & unsafe npx -y configs.",
+  "version": "1.0.7",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
@@ -48,7 +48,7 @@
   ],
   "main": "./src/extension.js",
   "scripts": {
-    "test": "node --test tests/linter.test.mjs",
+    "test": "node --test tests/linter.test.mjs tests/export.test.cjs",
     "package": "node scripts/build-vsix.mjs",
     "lint:cli": "node src/cli.js"
   },

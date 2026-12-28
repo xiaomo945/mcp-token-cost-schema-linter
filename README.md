@@ -32,6 +32,8 @@ The example estimates **56 tokens**. It exceeds 55 and fits 56. This is a rough 
 | Export a compressed schema and a report bundle in the editor | Optional paid IDE export. Review changes before using them. Savings vary with the schema. |
 | Run hosted checks across a team | Compare monthly hosted call limits below. Local CLI runs do not consume hosted calls. |
 
+**1.0.7 release candidate.** Hosted checks ask before sending. With an active bundle key, select Export locally to skip the hosted request, or dismiss the dialog to cancel export. A failed hosted call produces local results marked as such in both reports. A local fallback after a failed request does not undo transmission. The hosted check covers server configurations and at most the first 40 tool schemas. Sanitize all inputs before sending.
+
 **Data boundary for v1.0.6.** The IDE live check and paid bundle export can send server configuration and tool schemas to `secops-api.tryouraitools.com`. Use sanitized copies only. Never submit credentials, customer records or confidential schemas. For local-only work use the CLI and review reports before sharing.
 
 **Known issue in the v1.0.6 live preview**. The preview requests an unrecognized tool name and can display completion on an HTTP 200 tool error. Do not rely on that status as evidence of a hosted check. Local CLI results are independent of this preview.

@@ -25,7 +25,7 @@ const REVIEW_COUNT_KEY = 'mcpTokenLinter.successCount';
 const REVIEW_DISMISSED_KEY = 'mcpTokenLinter.reviewDismissed';
 const OFFLINE_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 const MCP_EXPENSE_NOTE =
-  'Subject: Expense Request - MCP Token Cost & Schema Linter Pro ($49/mo Creem VAT Receipt)\n\nHi Manager,\nOur AI MCP configs are burning extra tokens per turn. Can I expense MCP Token Cost & Schema Linter Pro ($49/mo, cuts 30%-60% MCP schema tokens + live Hosted SecOps audit)? Creem issues an instant PDF/VAT receipt immediately at checkout.';
+  'Subject: Expense Request - MCP Token Cost & Schema Linter Pro ($49/mo Creem VAT Receipt)\n\nHi Manager,\nOur AI MCP configs are burning extra tokens per turn. Can I expense MCP Token Cost & Schema Linter Pro ($49/mo, schema compression + live Hosted SecOps audit)? I will confirm receipt requirements before ordering.';
 const CREEM_SOLO_PASS_9_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
 const CREEM_TEAM_PASS_49_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
 const OPEN_VSX_REVIEW_URL = 'https://open-vsx.org/extension/flyinghippo/mcp-token-cost-schema-linter/reviews';
@@ -103,10 +103,10 @@ class LinterTreeProvider {
       }),
       new LinterItem(
         'Pro: Compress Schemas + SARIF Export',
-        this.hasProKey ? 'Writes .mcp-token-linter/' : 'Cuts 30%-60% tokens + CI SARIF',
+        this.hasProKey ? 'Writes .mcp-token-linter/' : 'IDE bundle with optional hosted check',
         { command: 'mcpTokenLinter.exportProBundle', title: 'Export Pro Bundle' },
       ),
-      new LinterItem('Copy Manager Expense Note', 'Company card + instant Creem PDF/VAT receipt', {
+      new LinterItem('Copy Manager Expense Note', 'Review before sending', {
         command: 'mcpTokenLinter.copyExpenseNote',
         title: 'Copy Manager Expense Note',
       }),
@@ -346,7 +346,7 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
     <strong>${unlocked ? 'Full Compressed JSON &amp; SecOps Output (Unlocked)' : 'Full Compressed Schema &amp; Hosted SecOps Fix (Locked Preview)'}</strong>
     <pre class="blurred">${escapeWebviewHtml(blurredBody)}</pre>
     <div class="btn-row">
-      <button id="liveBtn">Run Hosted SecOps Audit &amp; Unlock Fix (secops-api.tryouraitools.com)</button>
+      <button id="liveBtn">Review &amp; Run Hosted Check (secops-api.tryouraitools.com)</button>
       <button id="mdBtn" class="secondary">Open Free FinOps Markdown Report</button>
     </div>
     ${gatewayStatus ? `<div class="status">${escapeWebviewHtml(gatewayStatus)}</div>` : ''}
@@ -354,7 +354,7 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
   <div class="box">
     <strong>Unlock Full Minified JSON, Hosted Audit &amp; SARIF (Zero Auto-Renewal Options)</strong>
     <div class="btn-row">
-      <button id="buy9Btn">$9 30d Solo Pass (Single VAT Receipt)</button>
+      <button id="buy9Btn">$9 30d Solo Pass (Single payment)</button>
       <button id="buy49Btn">$49 90d Team Pass (Shared 5 Gateways)</button>
       <button id="expBtn" class="secondary">Copy Manager Expense Note</button>
     </div>
@@ -491,7 +491,7 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
     vscode.commands.registerCommand('mcpTokenLinter.openUpgrade', showUpgradePicker),
     vscode.commands.registerCommand('mcpTokenLinter.copyExpenseNote', async () => {
       await vscode.env.clipboard.writeText(MCP_EXPENSE_NOTE);
-      vscode.window.showInformationMessage('Copied Manager Expense Note + Creem PDF/VAT receipt wording to clipboard.');
+      vscode.window.showInformationMessage('Copied expense request draft to clipboard.');
     }),
   );
 
@@ -500,7 +500,7 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
       const { audit, root, pro } = await runFreeScan();
       if (!pro.active) {
         const choice = await vscode.window.showInformationMessage(
-          'Schema Compression (-30% to -60% tokens), Live Hosted SecOps Audit & SARIF Export require a Pro Key ($49/mo via Creem, no account required).',
+          'The IDE export bundle requires a key. Local SARIF export is also available free from the CLI.',
           'Get Pro Key ($49/mo)',
           'Enter License Key',
           'Copy Expense Note',
