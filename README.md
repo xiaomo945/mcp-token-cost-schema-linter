@@ -34,7 +34,7 @@ The example estimates **56 tokens**. It exceeds 55 and fits 56. This is a rough 
 
 **Data boundary for v1.0.6.** The IDE live check and paid bundle export can send server configuration and tool schemas to `secops-api.tryouraitools.com`. Use sanitized copies only. Never submit credentials, customer records or confidential schemas. For local-only work use the CLI and review reports before sharing.
 
-**Known issue in the v1.0.6 live preview** — the preview requests an unrecognized tool name and can display completion on an HTTP 200 tool error. Do not rely on that status as evidence of a hosted check. Local CLI results are independent of this preview.
+**Known issue in the v1.0.6 live preview**. The preview requests an unrecognized tool name and can display completion on an HTTP 200 tool error. Do not rely on that status as evidence of a hosted check. Local CLI results are independent of this preview.
 
 ### Optional services
 
