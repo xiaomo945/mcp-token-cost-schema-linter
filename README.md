@@ -6,21 +6,42 @@
 - **GitHub Marketplace Action**: [github.com/marketplace/actions/mcp-token-cost-schema-linter](https://github.com/marketplace/actions/mcp-token-cost-schema-linter)
 - **Free Companion Web Tool**: [tryouraitools.com/tools/mcp-token-calculator/](https://tryouraitools.com/tools/mcp-token-calculator/?utm_source=github&utm_medium=readme&utm_campaign=mcp_linter)
 
-Stop MCP server tool definitions from silently burning **5,000-25,000 wasted tokens per turn** in Cursor, Claude Desktop, Windsurf, and VS Code. Company card friendly: instant Creem PDF/VAT receipt, free local scan + optional Pro schema compression & SARIF CI export (zero IDE account required).
+## Does this schema fit a 55-token budget?
 
-> **Free Local Scan + Free Browser Calculator & Optional Pro (1-Field IDE Key Activation, No Account Required):**
-> - **Free Online MCP Token Cost Calculator**: [tryouraitools.com/tools/mcp-token-calculator/](https://tryouraitools.com/tools/mcp-token-calculator/?utm_source=github&utm_medium=readme&utm_campaign=mcp_token_linter)
-> - **Pro Monthly ($49/mo, 15,000 live Hosted SecOps/FinOps checks/mo, cancel anytime)**: [Get Pro via Creem](https://www.creem.io/product/prod_3jJIDneSqoc7ERfdSgDAFw)
-> - **Team Monthly ($149/mo, 75,000 live checks/mo for CI/CD teams)**: [Get Team via Creem](https://www.creem.io/product/prod_4TKWHkF3ryFThf6vxej1kP)
-> - **1-Step Activation & Company Card Reimbursement**: Paste your Creem checkout ID (`ch_...`) via `MCP Linter: Enter License Key or Creem Checkout ID` (14-day local offline grace cache, or claim online at [secops-api.tryouraitools.com/claim](https://secops-api.tryouraitools.com/claim)), or run `MCP Linter: Copy Manager Expense Note`.
+Try this fictional tool definition in a new folder named `demo`. Save it as `demo/tools.json` in a local checkout of this repository.
 
-| Capability | Free (Built-In Local) | Pro ($49/mo) | Team ($149/mo) |
-| :--- | :---: | :---: | :---: |
-| Exact per-tool MCP token counter & status bar budget (`$(zap) MCP Tokens`) | Unlimited | Unlimited | Unlimited |
-| Inline lint: oversized descriptions, missing required docs, bloated enums, duplicate params | Unlimited | Unlimited | Unlimited |
-| Security checks: hardcoded secrets, unpinned `npx -y`, root FS mounts, prompt poisoning | Unlimited | Unlimited | Unlimited |
-| Automated Schema Compression (cuts 30%-60% token overhead) + `.mcp-token-linter/` export | - | Included | Included |
-| SARIF 2.1.0 + FinOps Markdown PR Report + Live Hosted SecOps MCP Audit | - | 15,000/mo | 75,000/mo |
+```json
+{"tools":[{"name":"lookup_order","description":"Look up an order by its public reference.","inputSchema":{"type":"object","properties":{"reference":{"type":"string","description":"Public order reference."}},"required":["reference"]}}]}
+```
+
+From the repository root, run these two commands separately with Node.js. The first deliberately exits with status 1.
+
+```sh
+node src/cli.js --dir demo --max-tokens 55
+node src/cli.js --dir demo --max-tokens 56 --sarif demo/report.sarif.json
+```
+
+The example estimates **56 tokens**. It exceeds 55 and fits 56. This is a rough estimate based on UTF-8 bytes divided by four, rounded up. Your provider's tokenizer, model, caching and selected tools determine actual usage. A critical finding also causes exit status 1.
+
+## Which option do I need?
+
+| Job | What to use |
+| --- | --- |
+| Check a token budget or run a CI gate | Free local CLI or GitHub Action. The CLI writes Markdown to stdout and can export SARIF without a key. |
+| See inline diagnostics | Free editor scan. Review flagged descriptions, configuration and tool parameters. |
+| Export a compressed schema and a report bundle in the editor | Optional paid IDE export. Review changes before using them. Savings vary with the schema. |
+| Run hosted checks across a team | Compare monthly hosted call limits below. Local CLI runs do not consume hosted calls. |
+
+**Data boundary for v1.0.6.** The IDE live check and paid bundle export can send server configuration and tool schemas to `secops-api.tryouraitools.com`. Use sanitized copies only. Never submit credentials, customer records or confidential schemas. For local-only work use the CLI and review reports before sharing.
+
+**Known issue in the v1.0.6 live preview** — the preview requests an unrecognized tool name and can display completion on an HTTP 200 tool error. Do not rely on that status as evidence of a hosted check. Local CLI results are independent of this preview.
+
+### Optional services
+
+- [Free browser calculator](https://tryouraitools.com/tools/mcp-token-calculator/?utm_source=github&utm_medium=readme&utm_campaign=mcp_token_linter)
+- [Pro monthly](https://www.creem.io/product/prod_3jJIDneSqoc7ERfdSgDAFw) costs $49 for 15,000 hosted tool calls per month.
+- [Team monthly](https://www.creem.io/product/prod_4TKWHkF3ryFThf6vxej1kP) costs $149 for 75,000 hosted tool calls per month.
+- Existing customers can use the [key claim page](https://secops-api.tryouraitools.com/claim). Keep checkout IDs and keys private.
 
 ## Companion GitHub Action (Free CI Token Budget Gate)
 
