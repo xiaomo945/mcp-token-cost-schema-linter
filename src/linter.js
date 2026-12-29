@@ -6,8 +6,8 @@ const path = require('node:path');
 const HOSTED_SECOPS_MCP_URL = 'https://secops-api.tryouraitools.com/mcp';
 const KEY_CLAIM_URL = 'https://secops-api.tryouraitools.com/claim';
 const KEY_CLAIM_API_URL = 'https://secops-api.tryouraitools.com/v1/keys/claim';
-const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_3jJIDneSqoc7ERfdSgDAFw';
-const CREEM_TEAM_MONTHLY_URL = 'https://www.creem.io/product/prod_4TKWHkF3ryFThf6vxej1kP';
+const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
+const CREEM_TEAM_MONTHLY_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
 
 const DEFAULT_TOKEN_BUDGET_WARN = 4000;
 const SINGLE_TOOL_TOKEN_WARN = 400;

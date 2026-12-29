@@ -143,8 +143,8 @@ test('1-step Creem checkout_id activation and pure Track B manifest/README compl
   assert.equal(pkg.publisher, 'flyinghippo');
   assert.equal(pkg.name, 'mcp-token-cost-schema-linter');
   assert.ok(pkg.homepage.includes('tryouraitools.com'));
-  assert.ok(CREEM_PRO_MONTHLY_URL.includes('prod_3jJIDneSqoc7ERfdSgDAFw'));
-  assert.ok(CREEM_TEAM_MONTHLY_URL.includes('prod_4TKWHkF3ryFThf6vxej1kP'));
+  assert.ok(CREEM_PRO_MONTHLY_URL.includes('prod_34dKCEf27Tx4xWTisGufUx'));
+  assert.ok(CREEM_TEAM_MONTHLY_URL.includes('prod_1CENIyBiLdpYRZkObnGTce'));
 
   const readme = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'README.md'), 'utf8');
   const redlineRx = new RegExp(['perm' + 'anent', 'life' + 'time', 'for' + 'ever', ['useaitools', 'me'].join('\\.'), '\\u2014'].join('|'), 'i');

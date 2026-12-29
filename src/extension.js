@@ -25,7 +25,7 @@ const REVIEW_COUNT_KEY = 'mcpTokenLinter.successCount';
 const REVIEW_DISMISSED_KEY = 'mcpTokenLinter.reviewDismissed';
 const OFFLINE_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 const MCP_EXPENSE_NOTE =
-  'Subject: Expense Request - MCP Token Cost & Schema Linter Pro ($49/mo Creem VAT Receipt)\n\nHi Manager,\nOur AI MCP configs are burning extra tokens per turn. Can I expense MCP Token Cost & Schema Linter Pro ($49/mo, cuts 30%-60% MCP schema tokens + live Hosted SecOps audit)? Creem issues an instant PDF/VAT receipt immediately at checkout.';
+  'Subject: Expense Request - MCP Token Cost & Schema Linter ($9 30d Solo / $49 90d Team Creem VAT Receipt)\n\nHi Manager,\nOur AI MCP configs are burning extra tokens per turn. Can I expense a $9 30d Solo Pass (prod_34dKCEf27Tx4xWTisGufUx) or $49 90d Team Pass (up to 5 devs, 15,000 calls, zero auto-renew: prod_1CENIyBiLdpYRZkObnGTce) to compress MCP schemas (-30% to -60% tokens) and enable CI SARIF? Instant PDF/VAT receipt via Creem included.';
 const CREEM_SOLO_PASS_9_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
 const CREEM_TEAM_PASS_49_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
 const OPEN_VSX_REVIEW_URL = 'https://open-vsx.org/extension/flyinghippo/mcp-token-cost-schema-linter/reviews';
@@ -86,7 +86,7 @@ class LinterTreeProvider {
     const items = [
       new LinterItem(
         this.hasProKey ? 'Tier: PRO ACTIVE (Offline Cache OK)' : 'Tier: FREE (Local Token & Schema Scan)',
-        this.hasProKey ? 'Click to update Pro key' : 'Unlock Pro ($49/mo)',
+        this.hasProKey ? 'Click to update Pro key' : 'Unlock $9 Solo / $49 Team',
         { command: this.hasProKey ? 'mcpTokenLinter.activateKey' : 'mcpTokenLinter.openUpgrade', title: 'Manage Plan' },
       ),
       ...(!this.hasProKey
@@ -164,8 +164,8 @@ function publishDiagnostics(collection, audit) {
 async function showUpgradePicker() {
   const pick = await vscode.window.showQuickPick(
     [
-      { label: 'MCP SecOps & FinOps Pro ($49/mo via Creem)', description: '15,000 live checks/mo + Schema Minifier + SARIF Export', url: CREEM_PRO_MONTHLY_URL },
-      { label: 'MCP SecOps & FinOps Team ($149/mo via Creem)', description: '75,000 live checks/mo for multi-repo CI/CD teams', url: CREEM_TEAM_MONTHLY_URL },
+      { label: '30-Day Solo Pass ($9 one-time via Creem, zero auto-renew)', description: '1,000 live checks + Schema Minifier + SARIF Export', url: CREEM_SOLO_PASS_9_URL },
+      { label: '90-Day Team Pass ($49 one-time via Creem, zero auto-renew)', description: 'Up to 5 devs, 15,000 live checks shared across 5 gateways', url: CREEM_TEAM_PASS_49_URL },
       { label: 'Already paid? Claim Bearer Key online', description: 'Verify Creem checkout_id in 1 second', url: KEY_CLAIM_URL },
     ],
     { placeHolder: 'Unlock Automated MCP Schema Compression, Live SecOps Audit & SARIF Export' },
@@ -504,12 +504,12 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
       const { audit, root, pro } = await runFreeScan();
       if (!pro.active) {
         const choice = await vscode.window.showInformationMessage(
-          'Schema Compression (-30% to -60% tokens), Live Hosted SecOps Audit & SARIF Export require a Pro Key ($49/mo via Creem, no account required).',
-          'Get Pro Key ($49/mo)',
+          'Schema Compression (-30% to -60% tokens), Live Hosted SecOps Audit & SARIF Export require a $9 30d Solo Pass or $49 90d Team Pass (zero auto-renew, Creem VAT receipt, no account required).',
+          'Get $9 Solo / $49 Team',
           'Enter License Key',
           'Copy Expense Note',
         );
-        if (choice === 'Get Pro Key ($49/mo)') await showUpgradePicker();
+        if (choice === 'Get $9 Solo / $49 Team') await showUpgradePicker();
         if (choice === 'Enter License Key') await vscode.commands.executeCommand('mcpTokenLinter.activateKey');
         if (choice === 'Copy Expense Note') await vscode.commands.executeCommand('mcpTokenLinter.copyExpenseNote');
         return;
