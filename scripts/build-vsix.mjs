@@ -91,6 +91,7 @@ const contentTypesXml = `<?xml version="1.0" encoding="utf-8"?>
   <Default Extension=".js" ContentType="application/javascript"/>
   <Default Extension=".md" ContentType="text/markdown"/>
   <Default Extension=".png" ContentType="image/png"/>
+  <Default Extension=".gif" ContentType="image/gif"/>
   <Default Extension=".svg" ContentType="image/svg+xml"/>
   <Default Extension=".txt" ContentType="text/plain"/>
   <Default Extension=".yml" ContentType="text/yaml"/>
@@ -139,6 +140,7 @@ const filesToInclude = [
   'src/cli.js',
   'media/icon.png',
   'media/banner.png',
+  'media/demo-30s.gif',
   'media/sidebar-icon.svg',
 ];
 
