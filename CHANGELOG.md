@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.9 (2026-12-29)
+- Wired live `402/429` JSON parsing in Webview (`error.data.auto_fix_preview`, `checkout_note`, `activate_hint`, `resetAt`) aligned with `secops-api` (`#475`), showing concise diagnostic details, Creem MoR EU VAT / Beleg note, and 1-field `ch_...` activation.
+
 ## 1.0.8 (2026-12-29)
 - Added 30-second silent looping demo GIF (`media/demo-30s.gif`, `1280x720`) above the fold showcasing hidden token bloat, schema compression (`-30%` to `-60%`), SARIF 2.1.0 CI, and `$0` / `2 free/day` / `$9` Solo / `$49` Team flow.
 - Backfilled missing `1.0.7` changelog header below.

@@ -415,7 +415,13 @@ function renderMcpWebviewHtml({ audit, compression, unlocked, gatewayStatus = ''
               }),
             });
             if (res.status === 402 || res.status === 429) {
-              gatewayStatus = `Live Gateway HTTP ${res.status}: Unlock full schema minifier & SARIF with $9 Solo or $49 90d Team Pass.`;
+              const body = await res.json().catch(() => ({}));
+              const d = body?.error?.data || {};
+              const reset = d.resetAt ? ` Reset: ${d.resetAt}.` : '';
+              const note = d.checkout_note || 'One-time payment via Creem (MoR). Auto-emailed EU VAT invoice / Betriebsausgaben-Beleg. Zero auto-renewal.';
+              const preview = d.auto_fix_preview ? `\n${d.auto_fix_preview}` : '';
+              const act = d.activate_hint ? `\nActivate: ${d.activate_hint}` : '';
+              gatewayStatus = `HTTP ${res.status}: Free quota reached ($9 30d Solo / $49 90d Team Pass, zero auto-renew).${reset} ${note}${preview}${act}`;
             } else if (res.ok) {
               gatewayStatus = `Live Gateway HTTP ${res.status}: Hosted SecOps audit complete.`;
               if (key) unlocked = true;

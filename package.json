@@ -2,7 +2,7 @@
   "name": "mcp-token-cost-schema-linter",
   "displayName": "MCP Token Cost & Schema Linter",
   "description": "Free local MCP token counter & schema linter (+ 2 free calls/day per IP). Optional $9 30d Solo / $49 90d Team Pass (zero auto-renew, 5 devs, 15,000 calls) for schema compression & SARIF CI.",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
