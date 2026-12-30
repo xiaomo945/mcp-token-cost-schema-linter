@@ -53,4 +53,4 @@ node src/cli.js --dir demo --max-tokens 56 --sarif demo/report.sarif.json
 npm test
 npm run package
 ```
-- **Toolkit Catalog**: [tryouraitools.com/kit/](https://tryouraitools.com/kit/?utm_source=openvsx&utm_medium=ext&utm_campaign=mcp_linter)
+- **Toolkit Catalog**: [tryouraitools.com/kit/](https://tryouraitools.com/kit/?utm_source=github&utm_medium=readme&utm_campaign=mcp_linter)
