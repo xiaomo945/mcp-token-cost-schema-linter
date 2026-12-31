@@ -55,7 +55,7 @@ npm run package
 ```
 - **Toolkit Catalog**: [tryouraitools.com/kit/](https://tryouraitools.com/kit/?utm_source=github&utm_medium=readme&utm_campaign=mcp_linter)
 
-Pairs token budgeting with static **MCP security** schema hygiene checks (over-permissive parameters, unsafe descriptions, and prompt-injection patterns).
+Pairs token budgeting with static **MCP security** schema checks (secrets and prompt-injection patterns in tool descriptions).
 
 ## Feedback & Reviews
 
