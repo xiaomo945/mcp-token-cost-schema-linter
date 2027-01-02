@@ -10,6 +10,11 @@
 - **Install on Open VSX (Cursor / Windsurf / VSCodium)**: [open-vsx.org/extension/flyinghippo/mcp-token-cost-schema-linter](https://open-vsx.org/extension/flyinghippo/mcp-token-cost-schema-linter)
 - **Free Companion Web Tool**: [tryouraitools.com/tools/mcp-token-calculator/](https://tryouraitools.com/tools/mcp-token-calculator/?utm_source=github&utm_medium=readme&utm_campaign=mcp_linter)
 
+```bash
+code --install-extension flyinghippo.mcp-token-cost-schema-linter
+```
+
+
 | Capability | Free (Built-In Local) | 30-Day Solo Pass ($9 one-time) | 90-Day Team Pass ($49 one-time) |
 | :--- | :---: | :---: | :---: |
 | Exact per-tool MCP token counter & status bar budget (`$(zap) MCP Tokens`) | Unlimited | Unlimited | Unlimited |
